@@ -25,6 +25,7 @@
       </nav>
       <div class="header-actions">
         <button class="icon-button" id="searchButton" aria-label="검색">⌕</button>
+        <button class="text-button" id="wishButton">WISH <span id="wishCount">0</span></button>
         <button class="text-button" id="cartButton">CART <span id="cartCount">0</span></button>
         <button class="text-button" id="loginButton">LOGIN</button>
       </div>
@@ -100,6 +101,29 @@
 
       <!-- 장바구니 내용 영역 (JS에서 상태에 따라 렌더링) -->
       <div id="cartContent"></div>
+    </div>
+  </div>
+
+  <!-- 관심상품 창 -->
+  <div class="login-overlay" id="wishOverlay">
+    <div class="cart-box">
+      <button class="login-close" id="wishClose" type="button" aria-label="관심상품 창 닫기">×</button>
+      <div class="cart-header">
+        <div>
+          <p class="eyebrow">YOUR WISH LIST</p>
+          <h2>관심상품<span>.</span></h2>
+        </div>
+        <button type="button" class="cart-clear-btn" id="wishClearBtn">전체 삭제</button>
+      </div>
+      <div id="wishContent"></div>
+    </div>
+  </div>
+
+  <!-- 결제창 (내용은 JS에서 그려요) -->
+  <div class="login-overlay" id="checkoutOverlay">
+    <div class="cart-box checkout-box">
+      <button class="login-close" id="checkoutClose" type="button" aria-label="결제창 닫기">×</button>
+      <div id="checkoutContent"></div>
     </div>
   </div>
 
