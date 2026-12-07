@@ -250,7 +250,7 @@ img { display: block; width: 100%; object-fit: cover; }
 }
 .switch-text button:hover { color: #91a18b; }
 
-/* ===== 장바구니 창 (무신사 스타일 참고) ===== */
+/* ===== 장바구니 창 ===== */
 .cart-box {
   position: relative;
   width: 640px;
@@ -456,7 +456,7 @@ img { display: block; width: 100%; object-fit: cover; }
   background: #fff;
 }
 
-/* ===== [추가] 전체 상품 보기 ===== */
+/* ===== 전체 상품 보기 ===== */
 .product-grid { row-gap: 42px; }
 .more-link { cursor: pointer; }
 .extra-product { display: none; }
@@ -466,7 +466,7 @@ img { display: block; width: 100%; object-fit: cover; }
   to { opacity: 1; transform: none; }
 }
 
-/* ===== [추가] 관심상품 창 ===== */
+/* ===== 관심상품 창 ===== */
 .wish-add-btn {
   padding: 7px 12px;
   border: 1px solid #ddd;
@@ -480,7 +480,7 @@ img { display: block; width: 100%; object-fit: cover; }
 .wish-remove-btn { border: 0; background: none; color: #999; font-size: 16px; }
 .wish-remove-btn:hover { color: #171717; }
 
-/* ===== [추가] 결제창 ===== */
+/* ===== 결제창 ===== */
 .checkout-box { width: 560px; }
 .checkout-box h2 { margin: 0 0 24px; font-size: 28px; letter-spacing: -1px; }
 .checkout-box h2 span { color: #91a18b; }
