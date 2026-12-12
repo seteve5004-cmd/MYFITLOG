@@ -22,7 +22,7 @@
         <a href="#category">ACC</a>
         <a href="#communication">COMMUNICATION</a>
         <a href="#survey">SURVEY</a>
-        <a href="#result">RESULT</a>
+        <a href="#trend">TREND</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" id="searchButton" aria-label="검색">⌕</button>
@@ -280,23 +280,27 @@
       </iframe>
     </section>
 
-    <!-- FITLOG SURVEY RESULT -->
-    <section class="section result-section" id="result">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">FITLOG SURVEY RESULT</p>
-          <h2>설문 결과</h2>
+    <!-- FITLOG SHOPPING TREND (설문 결과를 쇼핑몰 랭킹처럼 보여주는 영역) -->
+    <section class="trend-section" id="trend">
+      <div class="trend-inner">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SHOPPING TREND</p>
+            <h2>요즘 FITLOG 고객은</h2>
+          </div>
+          <p class="heading-caption" id="trendCaption">FITLOG 고객들의 실제 쇼핑 습관을 한눈에 확인해 보세요.</p>
         </div>
-        <p class="heading-caption" id="resultCaption">설문 결과를 불러오는 중입니다.</p>
-      </div>
 
-      <div class="result-top">
-        <span class="result-total" id="resultTotal"></span>
-        <button type="button" class="result-refresh" id="resultRefresh">결과 새로고침</button>
-      </div>
+        <div class="trend-summary" id="trendSummary"></div>
 
-      <div class="result-grid" id="resultGrid"></div>
-      <p class="result-note" id="resultNote"></p>
+        <div class="trend-toolbar">
+          <span class="trend-updated" id="trendUpdated"></span>
+          <button type="button" class="trend-refresh" id="trendRefresh">↻ 최신 순위 보기</button>
+        </div>
+
+        <div class="trend-grid" id="trendGrid"></div>
+        <p class="trend-note" id="trendNote"></p>
+      </div>
     </section>
 
   </main>
