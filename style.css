@@ -563,3 +563,112 @@ img { display: block; width: 100%; object-fit: cover; }
 .co-info { margin-bottom: 6px; padding: 14px 20px; background: #f6f6f4; text-align: left; }
 .co-info div { display: flex; justify-content: space-between; padding: 7px 0; color: #666; font-size: 12px; }
 .co-info strong { color: #171717; }
+
+/* ===== 설문 결과 그래프 (style.css 맨 아래에 붙여넣기) ===== */
+.result-section {
+  padding: 100px 5%;
+  background: #f4f4f0;
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1180px;
+  margin: 40px auto 20px;
+}
+
+.result-total {
+  font-size: 15px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.result-refresh {
+  padding: 10px 18px;
+  border: 1px solid #171717;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.result-refresh:hover {
+  background: #171717;
+  color: #fff;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.result-card {
+  padding: 30px;
+  background: #fff;
+}
+
+.result-card.wide {
+  grid-column: 1 / -1;
+}
+
+.result-card-no {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #91a18b;
+}
+
+.result-card h3 {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #171717;
+}
+
+.result-row {
+  margin-bottom: 14px;
+}
+
+.result-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #171717;
+}
+
+.result-label span:last-child {
+  color: #666;
+}
+
+.result-track {
+  height: 14px;
+  background: #ececE7;
+}
+
+.result-fill {
+  width: 0;
+  height: 100%;
+  background: #cfd8cb;
+  transition: width 0.8s ease;
+}
+
+.result-row.top .result-fill {
+  background: #91a18b;
+}
+
+.result-row.top .result-label span:first-child {
+  font-weight: 700;
+}
+
+.result-note {
+  max-width: 1180px;
+  margin: 20px auto 0;
+  font-size: 13px;
+  color: #888;
+}
