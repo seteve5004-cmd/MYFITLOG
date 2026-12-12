@@ -1130,52 +1130,53 @@ updateWishBadge();
 syncHearts();
 
 // ============================================================
-// 9. 설문 결과 그래프 (script.js 맨 아래, syncHearts(); 아래에 붙여넣기)
+// 9. 요즘 FITLOG 고객은 (구글 설문 결과를 쇼핑몰 랭킹처럼 보여주기)
 // ============================================================
 
-// ★ 여기에 구글 시트 "웹에 게시 → CSV" 주소를 넣으세요.
-//   예) "https://docs.google.com/spreadsheets/d/e/....../pub?output=csv"
-//   비워 두면 '샘플 그래프'가 나와요.
-const RESULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRelyD-88SYodW8YFkvXIiobtnvfUUvyvU39qzXmw4T62MfmuFFW5MnG6ra379nF7tXh3X8RkqJWpSD/pub?gid=313452434&single=true&output=csv";
+// ★ 구글 시트 "웹에 게시 → CSV" 주소 (비워 두면 샘플 순위가 나와요)
+const TREND_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRelyD-88SYodW8YFkvXIiobtnvfUUvyvU39qzXmw4T62MfmuFFW5MnG6ra379nF7tXh3X8RkqJWpSD/pub?gid=313452434&single=true&output=csv";
 
-// 설문 질문과 보기 (구글 폼과 글자가 똑같아야 집계돼요)
-const SURVEY_QUESTIONS = [
+// 설문 질문과 보기 (구글 폼과 글자가 똑같아야 집계돼요. 띄어쓰기 차이는 무시해요)
+const TREND_QUESTIONS = [
   {
-    title: "평소 온라인 쇼핑몰에서 옷을 얼마나 자주 구매하시나요?",
+    tag: "PURCHASE CYCLE",
+    title: "고객들의 쇼핑 주기",
     options: ["일주일에 1회 이상", "한 달에 2~3회", "한 달에 1회", "몇 달에 1회", "거의 구매하지 않음"]
   },
   {
-    title: "옷을 구매할 때 가장 중요하게 생각하는 요소는 무엇인가요?",
+    tag: "KEY POINT",
+    title: "옷 고를 때 가장 중요한 것",
     options: ["디자인 및 스타일", "가격", "품질 및 소재", "브랜드", "배송 속도"]
   },
   {
-    title: "저희 쇼핑몰에서 가장 구매하고 싶은 의류 종류는 무엇인가요?",
+    tag: "MOST WANTED",
+    title: "가장 사고 싶은 옷",
     options: ["상의 (티셔츠,셔츠 등)", "하의 (바지,치마 등)", "아우터 (코트,재킷 등)", "원피스", "액세서리"]
   },
   {
-    title: "온라인 의류 쇼핑몰을 이용할 때 가장 불편한 점은 무엇인가요?",
+    tag: "PAIN POINT",
+    title: "온라인 쇼핑 불편 TOP",
     options: ["실제 상품과 사진이 다름", "사이즈 선택이 어려움", "배송이 늦음", "교환 및 환불이 번거로움", "가격이 비쌈"]
   },
   {
-    title: "저희 쇼핑몰에 추가되었으면 하는 서비스나 기능이 있나요?",
+    tag: "CUSTOMER REQUEST",
+    title: "고객이 FITLOG에 바라는 기능 TOP",
     options: ["다양한 스타일의 의류 추가", "사이즈 추천 서비스", "할인 쿠폰 및 이벤트", "실제 착용 사진 및 후기 제공", "빠른 배송 서비스", "기타 (직접 입력하기)"]
   }
 ];
 
-// 샘플 데이터 (구글 시트 연결 전 화면 확인용)
-const SAMPLE_COUNTS = [
-  [3, 8, 6, 2, 1],
-  [7, 12, 6, 3, 2],
-  [10, 5, 3, 1, 1],
-  [6, 9, 3, 2, 0],
-  [4, 5, 3, 7, 1, 0]
-];
+// 샘플 데이터 (시트 주소가 비어 있을 때만 사용)
+const TREND_SAMPLE = {
+  total: 20,
+  counts: [[3, 8, 6, 2, 1], [7, 12, 6, 3, 2], [10, 5, 3, 1, 1], [6, 9, 3, 2, 0], [4, 5, 3, 7, 1, 0]]
+};
 
-const resultGrid = $("resultGrid");
-const resultTotal = $("resultTotal");
-const resultCaption = $("resultCaption");
-const resultNote = $("resultNote");
-const resultRefresh = $("resultRefresh");
+const trendGrid = $("trendGrid");
+const trendSummary = $("trendSummary");
+const trendUpdated = $("trendUpdated");
+const trendCaption = $("trendCaption");
+const trendNote = $("trendNote");
+const trendRefresh = $("trendRefresh");
 
 // CSV 글자를 표(2차원 배열)로 바꾸는 함수 (따옴표 안의 쉼표·줄바꿈도 처리)
 function parseCsv(text) {
@@ -1225,19 +1226,18 @@ function parseCsv(text) {
 
 // 표에서 질문별로 보기 개수를 세는 함수 (1번째 줄은 제목줄, 1번째 칸은 시간)
 function countAnswers(rows) {
-  const counts = SURVEY_QUESTIONS.map(function (q) {
+  const counts = TREND_QUESTIONS.map(function (q) {
     return q.options.map(function () { return 0; });
   });
   let total = 0;
 
   for (let r = 1; r < rows.length; r++) {
     total++;
-    SURVEY_QUESTIONS.forEach(function (q, qi) {
+    TREND_QUESTIONS.forEach(function (q, qi) {
       const answer = (rows[r][qi + 1] || "").trim();
       if (!answer) {
         return;
       }
-      // 띄어쓰기 차이는 무시하고 비교해요.
       let index = q.options.findIndex(function (option) {
         return option.replace(/\s/g, "") === answer.replace(/\s/g, "");
       });
@@ -1252,58 +1252,140 @@ function countAnswers(rows) {
   return { counts: counts, total: total };
 }
 
-// 그래프 그리기 (innerHTML 없이 createElement만 사용)
-function drawResult(counts, totalText) {
-  resultGrid.replaceChildren();
+// 보기를 많이 선택된 순서로 줄 세워요. (같은 수는 같은 순위)
+function makeRanking(question, countList) {
+  const sum = countList.reduce(function (a, b) { return a + b; }, 0);
+  const items = question.options.map(function (name, i) {
+    return { name: name, count: countList[i], percent: sum === 0 ? 0 : Math.round((countList[i] / sum) * 100) };
+  });
+  items.sort(function (a, b) { return b.count - a.count; });
 
-  SURVEY_QUESTIONS.forEach(function (q, qi) {
-    const sum = counts[qi].reduce(function (a, b) { return a + b; }, 0);
-    const max = Math.max.apply(null, counts[qi]);
-    const card = make("article", qi === SURVEY_QUESTIONS.length - 1 ? "result-card wide" : "result-card");
+  let rank = 0;
+  let prevCount = null;
+  items.forEach(function (item, i) {
+    if (item.count !== prevCount) {
+      rank = i + 1;
+      prevCount = item.count;
+    }
+    item.rank = item.count > 0 ? rank : 0;
+  });
+  return { items: items, sum: sum };
+}
 
-    put(card, make("p", "result-card-no", "Q" + (qi + 1)), make("h3", "", q.title));
+// 맨 위 요약 칸 1개
+function makeTile(label, value, sub, dark) {
+  const tile = make("div", dark ? "trend-tile dark" : "trend-tile");
+  return put(tile, make("small", "", label), make("strong", "", value), make("span", "", sub));
+}
 
-    q.options.forEach(function (option, oi) {
-      const count = counts[qi][oi];
-      const percent = sum === 0 ? 0 : Math.round((count / sum) * 100);
-      const row = make("div", count === max && max > 0 ? "result-row top" : "result-row");
-      const label = put(make("div", "result-label"), make("span", "", option), make("span", "", count + "명 (" + percent + "%)"));
-      const fill = make("div", "result-fill");
-      fill.dataset.width = percent;
-      put(row, label, put(make("div", "result-track"), fill));
-      put(card, row);
-    });
+// 랭킹 한 줄
+function makeRankRow(item, index) {
+  const classes = ["trend-row"];
+  if (item.rank === 1) {
+    classes.push("first");
+  }
+  if (index >= 3) {
+    classes.push("more");
+  }
 
-    put(resultGrid, card);
+  const nameLine = make("div", "trend-name");
+  nameLine.appendChild(make("span", "", item.name));
+  if (item.rank === 1) {
+    nameLine.appendChild(make("em", "trend-badge", "가장 많이 선택"));
+  }
+
+  const fill = make("i");
+  fill.dataset.width = item.percent;
+
+  const pct = make("span", "trend-pct", item.percent + "%");
+  pct.appendChild(make("small", "", item.count + "명"));
+
+  return put(
+    make("li", classes.join(" ")),
+    make("span", "trend-rank", item.rank > 0 ? String(item.rank) : "-"),
+    put(make("div", "trend-info"), nameLine, put(make("div", "trend-bar"), fill)),
+    pct
+  );
+}
+
+// 화면 전체 그리기 (innerHTML 없이 createElement만 사용)
+function drawTrend(counts, total) {
+  const rankings = TREND_QUESTIONS.map(function (q, qi) {
+    return makeRanking(q, counts[qi]);
   });
 
-  resultTotal.textContent = totalText;
+  // 1) 요약 4칸
+  function topName(qi) {
+    const first = rankings[qi].items[0];
+    return first.count > 0 ? first.name : "집계 중";
+  }
+  trendSummary.replaceChildren(
+    makeTile("참여 고객", total + "명", "설문에 참여한 고객 수", true),
+    makeTile("가장 많은 쇼핑 주기", topName(0), "고객들의 쇼핑 습관"),
+    makeTile("가장 중요하게 보는 것", topName(1), "옷 고를 때 1순위"),
+    makeTile("가장 사고 싶은 옷", topName(2), "FITLOG 인기 카테고리")
+  );
 
-  // 막대가 0에서 차오르는 효과
+  // 2) 랭킹 카드
+  trendGrid.replaceChildren();
+  TREND_QUESTIONS.forEach(function (q, qi) {
+    const ranking = rankings[qi];
+    const isWide = qi === TREND_QUESTIONS.length - 1;
+    const card = make("article", isWide ? "trend-card wide" : "trend-card");
+
+    put(card, put(make("div", "trend-card-head"),
+      put(make("div", ""), make("p", "", q.tag), make("h3", "", q.title)),
+      make("span", "", ranking.sum + "명 응답")
+    ));
+
+    if (ranking.sum === 0) {
+      put(card, make("div", "trend-empty", "아직 집계된 응답이 없어요."));
+    } else {
+      const list = make("ul", "trend-list");
+      ranking.items.forEach(function (item, index) {
+        list.appendChild(makeRankRow(item, index));
+      });
+      card.appendChild(list);
+
+      const moreBtn = makeButton("trend-more-btn", "전체 순위 보기 ↓");
+      moreBtn.addEventListener("click", function () {
+        const open = card.classList.toggle("open");
+        moreBtn.textContent = open ? "접기 ↑" : "전체 순위 보기 ↓";
+      });
+      card.appendChild(moreBtn);
+    }
+
+    trendGrid.appendChild(card);
+  });
+
+  // 3) 막대가 0에서 차오르는 효과
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
-      resultGrid.querySelectorAll(".result-fill").forEach(function (bar) {
+      trendGrid.querySelectorAll(".trend-bar i").forEach(function (bar) {
         bar.style.width = bar.dataset.width + "%";
       });
     });
   });
+
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  trendUpdated.textContent = total + "명의 응답 기준 · " + time + " 업데이트";
 }
 
-function showSample() {
-  drawResult(SAMPLE_COUNTS, "샘플 그래프");
-  resultCaption.textContent = "여러분이 남겨 주신 의견을 그래프로 보여드려요.";
-  resultNote.textContent = "※ 지금은 화면 확인용 샘플 데이터입니다. 구글 시트 주소를 연결하면 실제 설문 결과로 바뀝니다.";
+function showTrendSample() {
+  drawTrend(TREND_SAMPLE.counts, TREND_SAMPLE.total);
+  trendNote.textContent = "※ 지금은 화면 확인용 샘플 순위입니다. 구글 시트 주소를 연결하면 실제 고객 응답으로 바뀝니다.";
 }
 
-// 구글 시트(CSV)에서 결과 가져오기
-function loadResult() {
-  if (!RESULT_CSV_URL) {
-    showSample();
+// 구글 시트(CSV)에서 응답 가져오기
+function loadTrend() {
+  if (!TREND_CSV_URL) {
+    showTrendSample();
     return;
   }
 
-  resultNote.textContent = "";
-  fetch(RESULT_CSV_URL, { cache: "no-store" })
+  trendNote.textContent = "";
+  fetch(TREND_CSV_URL, { cache: "no-store" })
     .then(function (response) {
       if (!response.ok) {
         throw new Error("load failed");
@@ -1312,17 +1394,16 @@ function loadResult() {
     })
     .then(function (text) {
       const result = countAnswers(parseCsv(text));
-      drawResult(result.counts, "총 " + result.total + "명 참여");
-      resultCaption.textContent = "여러분이 남겨 주신 의견을 그래프로 보여드려요.";
-      resultNote.textContent = result.total === 0 ? "아직 응답이 없어요. 위 설문에 첫 번째로 참여해 보세요!" : "";
+      drawTrend(result.counts, result.total);
+      trendNote.textContent = result.total === 0 ? "아직 응답이 없어요. 위 설문에 첫 번째로 참여해 보세요!" : "";
     })
     .catch(function () {
-      resultGrid.replaceChildren();
-      resultTotal.textContent = "";
-      resultCaption.textContent = "설문 결과를 불러오지 못했습니다.";
-      resultNote.textContent = "잠시 후 '결과 새로고침'을 눌러 다시 시도해 주세요.";
+      trendGrid.replaceChildren();
+      trendSummary.replaceChildren();
+      trendUpdated.textContent = "";
+      trendNote.textContent = "순위를 불러오지 못했어요. 잠시 후 '최신 순위 보기'를 눌러 다시 시도해 주세요.";
     });
 }
 
-resultRefresh.addEventListener("click", loadResult);
-loadResult();
+trendRefresh.addEventListener("click", loadTrend);
+loadTrend();
