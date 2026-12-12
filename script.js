@@ -1128,3 +1128,201 @@ checkLogin();
 updateCartBadge();
 updateWishBadge();
 syncHearts();
+
+// ============================================================
+// 9. 설문 결과 그래프 (script.js 맨 아래, syncHearts(); 아래에 붙여넣기)
+// ============================================================
+
+// ★ 여기에 구글 시트 "웹에 게시 → CSV" 주소를 넣으세요.
+//   예) "https://docs.google.com/spreadsheets/d/e/....../pub?output=csv"
+//   비워 두면 '샘플 그래프'가 나와요.
+const RESULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRelyD-88SYodW8YFkvXIiobtnvfUUvyvU39qzXmw4T62MfmuFFW5MnG6ra379nF7tXh3X8RkqJWpSD/pub?gid=313452434&single=true&output=csv";
+
+// 설문 질문과 보기 (구글 폼과 글자가 똑같아야 집계돼요)
+const SURVEY_QUESTIONS = [
+  {
+    title: "평소 온라인 쇼핑몰에서 옷을 얼마나 자주 구매하시나요?",
+    options: ["일주일에 1회 이상", "한 달에 2~3회", "한 달에 1회", "몇 달에 1회", "거의 구매하지 않음"]
+  },
+  {
+    title: "옷을 구매할 때 가장 중요하게 생각하는 요소는 무엇인가요?",
+    options: ["디자인 및 스타일", "가격", "품질 및 소재", "브랜드", "배송 속도"]
+  },
+  {
+    title: "저희 쇼핑몰에서 가장 구매하고 싶은 의류 종류는 무엇인가요?",
+    options: ["상의 (티셔츠,셔츠 등)", "하의 (바지,치마 등)", "아우터 (코트,재킷 등)", "원피스", "액세서리"]
+  },
+  {
+    title: "온라인 의류 쇼핑몰을 이용할 때 가장 불편한 점은 무엇인가요?",
+    options: ["실제 상품과 사진이 다름", "사이즈 선택이 어려움", "배송이 늦음", "교환 및 환불이 번거로움", "가격이 비쌈"]
+  },
+  {
+    title: "저희 쇼핑몰에 추가되었으면 하는 서비스나 기능이 있나요?",
+    options: ["다양한 스타일의 의류 추가", "사이즈 추천 서비스", "할인 쿠폰 및 이벤트", "실제 착용 사진 및 후기 제공", "빠른 배송 서비스", "기타 (직접 입력하기)"]
+  }
+];
+
+// 샘플 데이터 (구글 시트 연결 전 화면 확인용)
+const SAMPLE_COUNTS = [
+  [3, 8, 6, 2, 1],
+  [7, 12, 6, 3, 2],
+  [10, 5, 3, 1, 1],
+  [6, 9, 3, 2, 0],
+  [4, 5, 3, 7, 1, 0]
+];
+
+const resultGrid = $("resultGrid");
+const resultTotal = $("resultTotal");
+const resultCaption = $("resultCaption");
+const resultNote = $("resultNote");
+const resultRefresh = $("resultRefresh");
+
+// CSV 글자를 표(2차원 배열)로 바꾸는 함수 (따옴표 안의 쉼표·줄바꿈도 처리)
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") {
+        i++;
+      }
+      row.push(cell);
+      cell = "";
+      if (row.length > 1 || row[0] !== "") {
+        rows.push(row);
+      }
+      row = [];
+    } else {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.length > 1 || row[0] !== "") {
+    rows.push(row);
+  }
+  return rows;
+}
+
+// 표에서 질문별로 보기 개수를 세는 함수 (1번째 줄은 제목줄, 1번째 칸은 시간)
+function countAnswers(rows) {
+  const counts = SURVEY_QUESTIONS.map(function (q) {
+    return q.options.map(function () { return 0; });
+  });
+  let total = 0;
+
+  for (let r = 1; r < rows.length; r++) {
+    total++;
+    SURVEY_QUESTIONS.forEach(function (q, qi) {
+      const answer = (rows[r][qi + 1] || "").trim();
+      if (!answer) {
+        return;
+      }
+      // 띄어쓰기 차이는 무시하고 비교해요.
+      let index = q.options.findIndex(function (option) {
+        return option.replace(/\s/g, "") === answer.replace(/\s/g, "");
+      });
+      if (index === -1 && qi === 4) {
+        index = q.options.length - 1;   // 직접 입력한 답은 '기타'로 묶어요.
+      }
+      if (index !== -1) {
+        counts[qi][index]++;
+      }
+    });
+  }
+  return { counts: counts, total: total };
+}
+
+// 그래프 그리기 (innerHTML 없이 createElement만 사용)
+function drawResult(counts, totalText) {
+  resultGrid.replaceChildren();
+
+  SURVEY_QUESTIONS.forEach(function (q, qi) {
+    const sum = counts[qi].reduce(function (a, b) { return a + b; }, 0);
+    const max = Math.max.apply(null, counts[qi]);
+    const card = make("article", qi === SURVEY_QUESTIONS.length - 1 ? "result-card wide" : "result-card");
+
+    put(card, make("p", "result-card-no", "Q" + (qi + 1)), make("h3", "", q.title));
+
+    q.options.forEach(function (option, oi) {
+      const count = counts[qi][oi];
+      const percent = sum === 0 ? 0 : Math.round((count / sum) * 100);
+      const row = make("div", count === max && max > 0 ? "result-row top" : "result-row");
+      const label = put(make("div", "result-label"), make("span", "", option), make("span", "", count + "명 (" + percent + "%)"));
+      const fill = make("div", "result-fill");
+      fill.dataset.width = percent;
+      put(row, label, put(make("div", "result-track"), fill));
+      put(card, row);
+    });
+
+    put(resultGrid, card);
+  });
+
+  resultTotal.textContent = totalText;
+
+  // 막대가 0에서 차오르는 효과
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      resultGrid.querySelectorAll(".result-fill").forEach(function (bar) {
+        bar.style.width = bar.dataset.width + "%";
+      });
+    });
+  });
+}
+
+function showSample() {
+  drawResult(SAMPLE_COUNTS, "샘플 그래프");
+  resultCaption.textContent = "여러분이 남겨 주신 의견을 그래프로 보여드려요.";
+  resultNote.textContent = "※ 지금은 화면 확인용 샘플 데이터입니다. 구글 시트 주소를 연결하면 실제 설문 결과로 바뀝니다.";
+}
+
+// 구글 시트(CSV)에서 결과 가져오기
+function loadResult() {
+  if (!RESULT_CSV_URL) {
+    showSample();
+    return;
+  }
+
+  resultNote.textContent = "";
+  fetch(RESULT_CSV_URL, { cache: "no-store" })
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("load failed");
+      }
+      return response.text();
+    })
+    .then(function (text) {
+      const result = countAnswers(parseCsv(text));
+      drawResult(result.counts, "총 " + result.total + "명 참여");
+      resultCaption.textContent = "여러분이 남겨 주신 의견을 그래프로 보여드려요.";
+      resultNote.textContent = result.total === 0 ? "아직 응답이 없어요. 위 설문에 첫 번째로 참여해 보세요!" : "";
+    })
+    .catch(function () {
+      resultGrid.replaceChildren();
+      resultTotal.textContent = "";
+      resultCaption.textContent = "설문 결과를 불러오지 못했습니다.";
+      resultNote.textContent = "잠시 후 '결과 새로고침'을 눌러 다시 시도해 주세요.";
+    });
+}
+
+resultRefresh.addEventListener("click", loadResult);
+loadResult();
