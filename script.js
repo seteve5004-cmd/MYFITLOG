@@ -175,6 +175,8 @@ function doSearch() {
     return;
   }
 
+  clearCategoryFilter();   // 분류 보기 중이었다면 먼저 풀어요.
+
   // 숨겨진 상품(p5 이후)이면 자동으로 펼쳐서 보여줍니다.
   const isHidden = PRODUCTS.indexOf(match) >= 4;
   if (isHidden && !productGrid.classList.contains("show-all")) {
@@ -259,6 +261,7 @@ productGrid.addEventListener("click", function (event) {
 
 moreLink.addEventListener("click", function (event) {
   event.preventDefault();
+  clearCategoryFilter();
 
   const willShow = !productGrid.classList.contains("show-all");
   setShowAll(willShow);
@@ -1120,6 +1123,12 @@ navLinks.forEach(function (link) {
       item.classList.remove("active");
     });
     link.classList.add("active");
+
+    // 펼침 메뉴 안의 항목(TOP, BOTTOM, TREND)을 누르면 위의 묶음 단어도 같이 표시해요.
+    const group = link.closest(".nav-group");
+    if (group) {
+      group.querySelector(".nav-parent").classList.add("active");
+    }
   });
 });
 
@@ -1407,3 +1416,145 @@ function loadTrend() {
 
 trendRefresh.addEventListener("click", loadTrend);
 loadTrend();
+
+
+// ============================================================
+// 10. 메뉴 기능: 분류 보기(TOP / BOTTOM / ACC) + REAL FIT 체형 찾기
+//     ※ 입력한 키·몸무게는 저장하지 않아요. 화면에서만 잠깐 쓰고 끝나요.
+// ============================================================
+
+// ---- 10-1. 분류 보기 ----
+const filterNote = $("filterNote");
+const filterText = $("filterText");
+
+// 분류 보기를 풀고 모든 상품을 다시 보여줘요.
+function clearCategoryFilter() {
+  productGrid.querySelectorAll(".product-card").forEach(function (card) {
+    card.classList.remove("filtered-out");
+  });
+  filterNote.hidden = true;
+}
+
+// "TOP", "BOTTOM", "ACC" 상품만 보여줘요. (상품의 category 글자 앞부분으로 구분해요)
+function applyCategoryFilter(group) {
+  setShowAll(true);   // 12개 전체에서 골라야 하므로 먼저 펼쳐요.
+
+  let count = 0;
+  productGrid.querySelectorAll(".product-card").forEach(function (card) {
+    const product = findProduct(card.dataset.id);
+    const isMatch = Boolean(product) && product.category.split(" · ")[0] === group;
+    card.classList.toggle("filtered-out", !isMatch);
+    if (isMatch) {
+      count++;
+    }
+  });
+
+  filterText.textContent = group + " 상품 " + count + "개를 보고 있어요.";
+  filterNote.hidden = false;
+  $("best").scrollIntoView({ behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-filter]").forEach(function (link) {
+  link.addEventListener("click", function (event) {
+    event.preventDefault();
+    applyCategoryFilter(link.dataset.filter);
+  });
+});
+
+$("filterReset").addEventListener("click", clearCategoryFilter);
+
+// BEST 메뉴를 누르면 분류 보기를 풀고 기본 화면으로 돌아가요.
+$("navBest").addEventListener("click", clearCategoryFilter);
+
+// ---- 10-2. REAL FIT 체형 찾기 ----
+const fitFinder = $("fitFinder");
+const fitHeight = $("fitHeight");
+const fitWeight = $("fitWeight");
+const fitResult = $("fitResult");
+const reviewGrid = document.querySelector(".review-grid");
+const reviewCards = Array.from(reviewGrid.querySelectorAll(".review-card"));   // 처음 순서 그대로 기억
+const FIT_RANGE = 5;   // 키 ±5cm, 몸무게 ±5kg 이내면 "비슷한 체형"
+const FIT_DEFAULT_TEXT = fitResult.textContent;
+
+// 앞에 붙였던 표시(배지, 차이 글자, 흐림)를 지워요.
+function clearFitMarks() {
+  reviewGrid.querySelectorAll(".fit-badge, .fit-diff").forEach(function (node) {
+    node.remove();
+  });
+  reviewCards.forEach(function (card) {
+    card.classList.remove("is-far");
+  });
+}
+
+// +3, -2, ±0 처럼 차이를 글자로 바꿔요.
+function signed(number) {
+  if (number === 0) {
+    return "±0";
+  }
+  return (number > 0 ? "+" : "") + number;
+}
+
+fitFinder.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const height = Number(fitHeight.value);
+  const weight = Number(fitWeight.value);
+  const valid = fitHeight.value !== "" && fitWeight.value !== "" &&
+    Number.isFinite(height) && Number.isFinite(weight) &&
+    height >= 140 && height <= 210 && weight >= 35 && weight <= 150;
+
+  if (!valid) {
+    showMessage("키(140~210cm)와 몸무게(35~150kg)를 숫자로 입력해 주세요.");
+    return;
+  }
+
+  clearFitMarks();
+
+  const rows = reviewCards.map(function (card) {
+    const diffHeight = Number(card.dataset.height) - height;
+    const diffWeight = Number(card.dataset.weight) - weight;
+    return {
+      card: card,
+      diffHeight: diffHeight,
+      diffWeight: diffWeight,
+      score: Math.abs(diffHeight) + Math.abs(diffWeight),
+      isNear: Math.abs(diffHeight) <= FIT_RANGE && Math.abs(diffWeight) <= FIT_RANGE
+    };
+  });
+
+  // 나와 가장 비슷한 후기가 맨 앞에 오도록 정렬해요.
+  rows.sort(function (a, b) {
+    return a.score - b.score;
+  });
+
+  let nearCount = 0;
+  rows.forEach(function (row, index) {
+    reviewGrid.appendChild(row.card);
+    row.card.classList.toggle("is-far", !row.isNear);
+
+    const content = row.card.querySelector(".review-content");
+    if (row.isNear) {
+      nearCount++;
+      content.insertBefore(make("span", "fit-badge", index === 0 ? "나와 가장 비슷해요" : "비슷한 체형"), content.firstChild);
+    } else if (index === 0) {
+      content.insertBefore(make("span", "fit-badge", "가장 가까운 체형"), content.firstChild);
+    }
+    content.appendChild(make("p", "fit-diff",
+      "나와 비교: 키 " + signed(row.diffHeight) + "cm · 몸무게 " + signed(row.diffWeight) + "kg"));
+  });
+
+  fitResult.textContent = nearCount > 0
+    ? "키 " + height + "cm · 몸무게 " + weight + "kg와 비슷한 후기 " + nearCount + "개를 찾았어요. (키 ±" + FIT_RANGE + "cm, 몸무게 ±" + FIT_RANGE + "kg 이내)"
+    : "키 ±" + FIT_RANGE + "cm, 몸무게 ±" + FIT_RANGE + "kg 이내의 후기가 없어서, 가장 가까운 후기를 맨 앞에 보여드려요.";
+});
+
+// 초기화: 처음 순서와 화면으로 되돌려요.
+$("fitReset").addEventListener("click", function () {
+  clearFitMarks();
+  reviewCards.forEach(function (card) {
+    reviewGrid.appendChild(card);
+  });
+  fitHeight.value = "";
+  fitWeight.value = "";
+  fitResult.textContent = FIT_DEFAULT_TEXT;
+});
