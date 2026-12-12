@@ -1,6 +1,6 @@
 /* 기본 설정 */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 82px; }
 body { margin: 0; color: #171717; background: #fff; font-family: 'Pretendard', Arial, sans-serif; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -8,7 +8,7 @@ img { display: block; width: 100%; object-fit: cover; }
 .section { width: 1180px; margin: 0 auto; padding: 105px 0; }
 
 /* 헤더 */
-.header { height: 82px; border-bottom: 1px solid #e9e9e9; background: #fff; position: relative; z-index: 10; }
+.header { height: 82px; border-bottom: 1px solid #e9e9e9; background: #fff; position: sticky; top: 0; z-index: 50; }
 .header-inner { width: 1180px; height: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
 .logo { font-size: 27px; font-weight: 800; letter-spacing: -1.8px; }
 .logo span, .hero h1 span, .student-banner h2 span, .communication-section h2 span, .cart-header h2 span { color: #91a18b; }
