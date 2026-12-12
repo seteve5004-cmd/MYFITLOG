@@ -16,13 +16,23 @@
       <a class="logo" href="#home">FITLOG<span>.</span></a>
       <nav class="main-nav">
         <a class="active" href="#home">HOME</a>
-        <a href="#best">BEST</a>
-        <a href="#category">TOP</a>
-        <a href="#category">BOTTOM</a>
-        <a href="#category">ACC</a>
+        <a href="#best" id="navBest">BEST</a>
+        <div class="nav-group">
+          <a class="nav-parent" href="#category">CLOTHING</a>
+          <div class="nav-dropdown">
+            <a href="#best" data-filter="TOP">TOP</a>
+            <a href="#best" data-filter="BOTTOM">BOTTOM</a>
+          </div>
+        </div>
+        <a href="#best" data-filter="ACC">ACC</a>
+        <a href="#review">REAL FIT</a>
         <a href="#communication">COMMUNICATION</a>
-        <a href="#survey">SURVEY</a>
-        <a href="#trend">TREND</a>
+        <div class="nav-group">
+          <a class="nav-parent" href="#survey">SURVEY</a>
+          <div class="nav-dropdown">
+            <a href="#trend">TREND</a>
+          </div>
+        </div>
       </nav>
       <div class="header-actions">
         <button class="icon-button" id="searchButton" aria-label="검색">⌕</button>
@@ -165,6 +175,7 @@
         <div><p class="eyebrow">THIS WEEK'S PICK</p><h2>BEST ITEMS</h2></div>
         <a class="more-link" href="#best">전체 상품 보기 ↗</a>
       </div>
+      <div class="filter-note" id="filterNote" hidden><span id="filterText"></span><button type="button" id="filterReset">전체 보기</button></div>
       <div class="product-grid" id="productGrid">
         <article class="product-card" data-id="p1">
           <div class="product-image"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=85" alt="오버핏 데일리 후드티"><span class="sale-label">20% OFF</span><button class="heart-button" type="button" aria-label="찜하기">♡</button></div>
@@ -207,16 +218,23 @@
         <div><p class="eyebrow">PEOPLE'S FIT</p><h2>REAL FIT REVIEW</h2></div>
         <p class="heading-caption">나와 비슷한 체형의 리뷰를 확인해 보세요.</p>
       </div>
+      <form class="fit-finder" id="fitFinder" novalidate>
+        <label>키 <input type="number" id="fitHeight" min="140" max="210" inputmode="numeric" placeholder="예: 170"> cm</label>
+        <label>몸무게 <input type="number" id="fitWeight" min="35" max="150" inputmode="numeric" placeholder="예: 60"> kg</label>
+        <button type="submit" class="fit-find-btn">비슷한 체형 찾기</button>
+        <button type="button" class="fit-reset-btn" id="fitReset">초기화</button>
+      </form>
+      <p class="fit-result" id="fitResult">키와 몸무게를 입력하면 나와 가장 비슷한 체형의 후기를 맨 앞에 보여드려요.</p>
       <div class="review-grid">
-        <article class="review-card">
+        <article class="review-card" data-height="168" data-weight="55">
           <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85" alt="후드티 착용 리뷰">
           <div class="review-content"><span class="review-tag">HOODIE REVIEW</span><h3>오버핏 데일리 후드티</h3><div class="review-stats"><span><small>HEIGHT</small>168cm</span><span><small>WEIGHT</small>55kg</span><span><small>SIZE</small>M</span></div><p>"기장도 적당하고 전체적으로 여유 있는 핏이라 만족해요."</p></div>
         </article>
-        <article class="review-card">
+        <article class="review-card" data-height="175" data-weight="68">
           <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=85" alt="캐주얼 상의 착용 리뷰">
           <div class="review-content"><span class="review-tag">TOP REVIEW</span><h3>베이직 코튼 맨투맨</h3><div class="review-stats"><span><small>HEIGHT</small>175cm</span><span><small>WEIGHT</small>68kg</span><span><small>SIZE</small>L</span></div><p>"원하는 오버핏으로 잘 맞아요. 데일리로 입기 좋아요."</p></div>
         </article>
-        <article class="review-card">
+        <article class="review-card" data-height="162" data-weight="49">
           <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85" alt="데님 착용 리뷰">
           <div class="review-content"><span class="review-tag">DENIM REVIEW</span><h3>와이드 스트레이트 데님</h3><div class="review-stats"><span><small>HEIGHT</small>162cm</span><span><small>WEIGHT</small>49kg</span><span><small>SIZE</small>S</span></div><p>"허리는 잘 맞고 다리 라인이 자연스럽게 떨어져요."</p></div>
         </article>
