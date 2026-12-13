@@ -907,11 +907,14 @@ img { display: block; width: 100%; object-fit: cover; }
   .search-panel { top: 69px; width: 92%; right: 4%; }
 
   /* 메뉴 : 햄버거 버튼으로 열고 닫아요 */
-  .menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; color: #000; width: 34px; height: 34px; padding: 6px; border: 0; background: none; }
-  .menu-toggle span { display: block; height: 3px; background: #000; transition: transform .25s, opacity .25s; }
-  .menu-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-toggle { display: block; position: relative; flex: none; width: 34px; height: 34px; padding: 0; border: 0; background: transparent; -webkit-appearance: none; appearance: none; color: #000; }
+  .menu-toggle span { position: absolute; left: 6px; width: 22px; height: 3px; background: #000; transition: transform .25s, opacity .25s; }
+  .menu-toggle span:nth-child(1) { top: 9px; }
+  .menu-toggle span:nth-child(2) { top: 15px; }
+  .menu-toggle span:nth-child(3) { top: 21px; }
+  .menu-toggle.open span:nth-child(1) { top: 15px; transform: rotate(45deg); }
   .menu-toggle.open span:nth-child(2) { opacity: 0; }
-  .menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  .menu-toggle.open span:nth-child(3) { top: 15px; transform: rotate(-45deg); }
   .header-actions { gap: 14px; margin-left: auto; }
   .main-nav {
     display: none; position: absolute; top: 69px; left: 0; right: 0; margin: 0;
@@ -1028,5 +1031,6 @@ img { display: block; width: 100%; object-fit: cover; }
   .logo { font-size: 20px; letter-spacing: -1.4px; }
   .header-actions { gap: 7px; }
   .text-button { font-size: 9px; }
-  .menu-toggle { width: 30px; padding: 5px; }
+  .menu-toggle { width: 30px; }
+  .menu-toggle span { left: 4px; }
 }
