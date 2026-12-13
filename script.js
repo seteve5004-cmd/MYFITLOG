@@ -1558,3 +1558,47 @@ $("fitReset").addEventListener("click", function () {
   fitWeight.value = "";
   fitResult.textContent = FIT_DEFAULT_TEXT;
 });
+
+
+// ============================================================
+// 11. 좁은 화면(휴대폰·태블릿)에서 메뉴 열고 닫기
+// ============================================================
+(function () {
+  const toggle = $("menuToggle");
+  const nav = $("mainNav");
+  if (!toggle || !nav) {
+    return;
+  }
+
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+  }
+
+  toggle.addEventListener("click", function () {
+    setMenu(!nav.classList.contains("open"));
+  });
+
+  // 메뉴 항목을 누르면 메뉴를 닫아요.
+  nav.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () {
+      setMenu(false);
+    });
+  });
+
+  // 화면이 다시 넓어지면 열려 있던 메뉴 상태를 정리해요.
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 900) {
+      setMenu(false);
+    }
+  });
+
+  // 키보드 Esc로 닫기
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      setMenu(false);
+    }
+  });
+})();
